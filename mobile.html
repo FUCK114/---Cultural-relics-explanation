@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>文物讲解  </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--white: #ffffff;
+--ink: #191816;
+--muted: #6f6b63;
+--line: rgba(25, 24, 22, 0.16);
+--accent: #b14a2e;
+--sans: "DM Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+--serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+ 
+* {
+box-sizing: border-box;
+}
+ 
+html {
+background: var(--white);
+}
+ 
+body {
+margin: 0;
+min-height: 100svh;
+color: var(--ink);
+background: var(--white);
+font-family: var(--sans);
+-webkit-font-smoothing: antialiased;
+text-rendering: optimizeLegibility;
+overflow-x: hidden;
+}
+ 
+/* 背景图：画面从右侧向左逐渐褪成白色 */
+.backdrop {
+position: fixed;
+inset: 0;
+z-index: 0;
+background: url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85") 76% center / cover no-repeat;
+filter: saturate(0.86) contrast(1.02);
+transform: scale(1.01);
+}
+ 
+.wash {
+position: fixed;
+inset: 0;
+z-index: 1;
+pointer-events: none;
+background: linear-gradient(
+90deg,
+#ffffff 0%,
+#ffffff 57%,
+rgba(255, 255, 255, 0.94) 71%,
+rgba(255, 255, 255, 0.55) 87%,
+rgba(255, 255, 255, 0.12) 100%
+);
+}
+ 
+.page {
+position: relative;
+z-index: 2;
+display: flex;
+flex-direction: column;
+width: 100%;
+max-width: 540px;
+min-height: 100svh;
+margin: 0 auto;
+padding:
+calc(20px + env(safe-area-inset-top))
+22px
+calc(20px + env(safe-area-inset-bottom));
+}
+ 
+.topbar {
+display: flex;
+align-items: center;
+}
+ 
+/* 语言开关 */
+.lang-switch {
+position: relative;
+display: inline-flex;
+align-items: center;
+width: 88px;
+height: 36px;
+padding: 4px;
+border: 1px solid rgba(25, 24, 22, 0.18);
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.58);
+-webkit-backdrop-filter: blur(14px);
+backdrop-filter: blur(14px);
+box-shadow: 0 8px 24px -16px rgba(25, 24, 22, 0.42);
+color: var(--ink);
+font: inherit;
+cursor: pointer;
+transition: border-color 0.3s ease, background 0.3s ease;
+-webkit-tap-highlight-color: transparent;
+}
+ 
+.lang-switch:active {
+background: rgba(255, 255, 255, 0.82);
+}
+ 
+.lang-switch:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 4px;
+}
+ 
+.switch-option {
+position: relative;
+z-index: 2;
+display: grid;
+flex: 1;
+height: 100%;
+place-items: center;
+color: var(--muted);
+font-size: 12px;
+font-weight: 600;
+line-height: 1;
+transition: color 0.32s ease;
+user-select: none;
+}
+ 
+.switch-option.en {
+font-size: 11px;
+letter-spacing: 0.04em;
+}
+ 
+.switch-knob {
+position: absolute;
+z-index: 1;
+top: 4px;
+left: 4px;
+width: calc(50% - 4px);
+height: calc(100% - 8px);
+border-radius: 999px;
+background: var(--ink);
+box-shadow: 0 4px 14px -6px rgba(25, 24, 22, 0.7);
+transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+ 
+.lang-switch[aria-checked="true"] .switch-knob {
+transform: translateX(100%);
+}
+ 
+.lang-switch[aria-checked="false"] .switch-option.zh,
+.lang-switch[aria-checked="true"] .switch-option.en {
+color: #ffffff;
+}
+ 
+.hero {
+display: flex;
+flex: 1;
+align-items: center;
+padding: clamp(44px, 9vh, 82px) 0 30px;
+}
+ 
+.copy {
+width: 100%;
+}
+ 
+.eyebrow {
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 0 0 20px;
+color: var(--muted);
+font-size: 9.5px;
+font-weight: 500;
+letter-spacing: 0.22em;
+line-height: 1.4;
+text-transform: uppercase;
+}
+ 
+.eyebrow::before {
+width: 24px;
+height: 1px;
+background: var(--ink);
+content: "";
+opacity: 0.7;
+}
+ 
+h1 {
+margin: 0 0 24px;
+font-family: var(--serif);
+font-size: clamp(2.6rem, 11.6vw, 3.65rem);
+font-weight: 600;
+letter-spacing: -0.055em;
+line-height: 1.13;
+}
+ 
+h1 em {
+color: var(--accent);
+font-style: normal;
+}
+ 
+body[data-lang="en"] h1 {
+font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+font-weight: 500;
+letter-spacing: -0.075em;
+line-height: 0.99;
+}
+ 
+body[data-lang="en"] h1 em {
+font-family: Georgia, "Times New Roman", serif;
+font-style: italic;
+font-weight: 400;
+letter-spacing: -0.045em;
+}
+ 
+.intro {
+max-width: 100%;
+margin: 0;
+color: var(--muted);
+font-size: 15.5px;
+font-weight: 400;
+letter-spacing: 0.012em;
+line-height: 1.92;
+}
+ 
+/* 底部视频 */
+.showreel {
+width: 100%;
+margin-top: auto;
+}
+ 
+.reel-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+margin-bottom: 12px;
+padding-top: 13px;
+border-top: 1px solid var(--line);
+color: var(--muted);
+font-size: 9.5px;
+font-weight: 500;
+letter-spacing: 0.18em;
+line-height: 1.4;
+text-transform: uppercase;
+}
+ 
+.reel-index {
+color: var(--ink);
+font-family: var(--serif);
+font-size: 11px;
+font-style: italic;
+letter-spacing: 0.06em;
+}
+ 
+.video-frame {
+overflow: hidden;
+width: 100%;
+aspect-ratio: 16 / 10;
+border-radius: 16px;
+background: #121212;
+box-shadow: 0 24px 55px -28px rgba(25, 24, 22, 0.6), 0 2px 10px rgba(25, 24, 22, 0.08);
+}
+ 
+.video-frame video {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+background: #121212;
+}
+ 
+.eyebrow,
+h1,
+.intro,
+.showreel {
+animation: rise-in 0.85s cubic-bezier(0.22, 0.75, 0.2, 1) both;
+}
+ 
+h1 {
+animation-delay: 0.07s;
+}
+ 
+.intro {
+animation-delay: 0.15s;
+}
+ 
+.showreel {
+animation-delay: 0.24s;
+}
+ 
+@keyframes rise-in {
+from {
+opacity: 0;
+transform: translateY(16px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+ 
+@media (min-width: 430px) {
+.page {
+padding-right: 26px;
+padding-left: 26px;
+}
+ 
+.intro {
+font-size: 16px;
+}
+}
+ 
+@media (prefers-reduced-motion: reduce) {
+.eyebrow,
+h1,
+.intro,
+.showreel {
+animation: none;
+}
+ 
+.switch-knob {
+transition: none;
+}
+}
+</style>
+</head>
+<body data-lang="zh">
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wash" aria-hidden="true"></div>
+ 
+<div class="page">
+<header class="topbar">
+<button
+class="lang-switch"
+id="langSwitch"
+type="button"
+role="switch"
+aria-checked="false"
+aria-label="切换到英文"
+>
+<span class="switch-option zh">中</span>
+<span class="switch-option en">en</span>
+<span class="switch-knob" aria-hidden="true"></span>
+</button>
+</header>
+ 
+<main class="hero">
+<div class="copy">
+<p class="eyebrow" data-copy="eyebrow">数字体验 · 品牌叙事</p>
+<h1 data-copy="title">清乾隆款景德镇窑外粉彩内青花镂空花果纹六方套瓶</h1>
+<p class="intro" data-copy="intro">
+我们以设计为起点，以技术为支点，把每一个大胆的想法变成真实的体验。从品牌叙事到数字产品，从界面细节到系统体验，我们把复杂留给自己，把清晰交给你。每一次打磨，都只为让作品被看见、被感受、被记住。现在，一起出发，去创造下一个值得期待的瞬间。
+</p>
+</div>
+</main>
+ 
+<section class="showreel" aria-labelledby="reelLabel">
+<div class="reel-head">
+<span id="reelLabel" data-copy="reelLabel">品牌影片 · SHOWREEL</span>
+<span class="reel-index">01</span>
+</div>
+<div class="video-frame">
+<video
+controls
+playsinline
+preload="metadata"
+aria-label="品牌影片"
+>
+<!-- 可替换为你的视频地址 -->
+<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+您的浏览器不支持视频播放。
+</video>
+</div>
+</section>
+</div>
+ 
+<script>
+(() => {
+const dictionary = {
+zh: {
+pageTitle: "让想象，成为可见的现实",
+eyebrow: "数字体验 · 品牌叙事",
+title: "让想象，<br><em>成为可见的现实</em>",
+intro: "我们以设计为起点，以技术为支点，把每一个大胆的想法变成真实的体验。从品牌叙事到数字产品，从界面细节到系统体验，我们把复杂留给自己，把清晰交给你。每一次打磨，都只为让作品被看见、被感受、被记住。现在，一起出发，去创造下一个值得期待的瞬间。",
+reelLabel: "品牌影片 · SHOWREEL",
+switchLabel: "切换到英文",
+videoLabel: "品牌影片"
+},
+en: {
+pageTitle: "Make it visible.",
+eyebrow: "Digital Experience · Brand Storytelling",
+title: "Make it<br><em>visible.</em>",
+intro: "Design begins with an idea; technology makes it real. We turn bold thinking into experiences people can feel. From brands to digital products, we keep the complexity and hand you clarity. Every detail is made to last. Let’s create what comes next.",
+reelLabel: "Brand Film · Showreel",
+switchLabel: "Switch to Chinese",
+videoLabel: "Brand film"
+}
+};
+ 
+const button = document.getElementById("langSwitch");
+const video = document.querySelector("video");
+let currentLanguage = "zh";
+ 
+function setLanguage(language) {
+const text = dictionary[language];
+ 
+document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+document.body.dataset.lang = language;
+document.title = text.pageTitle;
+ 
+document.querySelectorAll("[data-copy]").forEach((element) => {
+const key = element.dataset.copy;
+if (key in text) {
+element.innerHTML = text[key];
+}
+});
+ 
+if (video) {
+video.setAttribute("aria-label", text.videoLabel);
+}
+ 
+button.setAttribute("aria-checked", language === "en" ? "true" : "false");
+button.setAttribute("aria-label", text.switchLabel);
+currentLanguage = language;
+}
+ 
+button.addEventListener("click", () => {
+setLanguage(currentLanguage === "zh" ? "en" : "zh");
+});
+ 
+setLanguage(currentLanguage);
+})();
+</script>
+</body>
+</html>
